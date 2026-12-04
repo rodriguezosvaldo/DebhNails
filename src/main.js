@@ -382,13 +382,13 @@ function ServiceCard() {
         {
             id: "acrylic-full-set",
             service: "Acrylic Full Set",
-            src: "/pictures/serv-acrylic-full-set.webp",
+            src: "/pictures/services-design.jpg" /* TEMP: replace with serv-acrylic-full-set.webp */,
             description: "A durable and versatile nail enhancement created by combining liquid monomer and powder polymer. Ideal for adding length, strength, and shape to natural nails, with a flawless finish that lasts for weeks.",
         },
         {
             id: "acrylic-fill-in",
             service: "Acrylic Fill In",
-            src: "/pictures/serv-acrylic-fill-in.webp",
+            src: "/pictures/services-design.jpg" /* TEMP: replace with serv-acrylic-fill-in.webp */,
             description: "",
         },
         {
@@ -400,7 +400,7 @@ function ServiceCard() {
         {
             id: "builder-gel-fill-in",
             service: "Builder Gel Fill In",
-            src: "/pictures/serv-builder-gel-fill-in.jpg",
+            src: "/pictures/services-design.jpg" /* TEMP: replace with serv-builder-gel-fill-in.jpg */,
             description: "",
         },
         {
@@ -418,19 +418,19 @@ function ServiceCard() {
         {
             id: "basic-pedicure",
             service: "Basic Pedicure",
-            src: "/pictures/serv-basic-pedicure.webp",
+            src: "/pictures/services-design.jpg" /* TEMP: replace with serv-basic-pedicure.webp */,
             description: "",
         },
         {
             id: "detox-pedicure",
             service: "Detox Pedicure",
-            src: "/pictures/serv-detox-pedicure.jpg",
+            src: "/pictures/services-design.jpg" /* TEMP: replace with serv-detox-pedicure.jpg */,
             description: "",
         },
         {
             id: "jelly-pedicure",
             service: "Jelly Pedicure",
-            src: "/pictures/serv-jelly-pedicure.jpg",
+            src: "/pictures/services-design.jpg" /* TEMP: replace with serv-jelly-pedicure.jpg */,
             description: "",
         }
     ];

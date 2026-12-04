@@ -25,15 +25,15 @@
         </nav>
         <div class="smooth-wrapper">
             <div class="smooth-content">
-                <header class="relative flex flex-col lg:flex-row justify-center items-center gap-10 w-full h-[60vh] ">    
+                <header class="relative flex flex-col lg:flex-row justify-center items-center gap-10 w-full h-[45vh] lg:h-[60vh]">    
                     <img class="lg:absolute lg:left-10 lg:top-5 flex justify-center items-center w-30 h-30 animate-fade-in-right animate-delay-1000" id="logo" src="/logos/logo.webp" alt="Debh Nails logo">                   
                     <h1 class="lg:absolute lg:top-60 flex justify-center items-center text-center text-h1 animate-blurred-fade-in animate-delay-600 animate-duration-1000" id="headerText">
                         Where Nails Become Art
                     </h1>                
                 </header>
                 <main class="relative flex flex-col w-full p-5" >
-                    <div class="flex flex-col justify-center items-center lg:flex-row lg:space-x-8 lg:p-0 w-full h-screen header-pictures">
-                        <div class="flex justify-center items-center relative w-full md:w-2/3 h-2/3 lg:w-1/3 lg:h-[50%] lg:mt-30 overflow-hidden shadow-md shadow-black/70 parallax-container" data-parallax-y="500">
+                    <div class="flex flex-col justify-center items-center lg:flex-row lg:space-x-8 lg:p-0 w-full h-auto py-6 lg:py-0 lg:h-screen header-pictures">
+                        <div class="flex justify-center items-center relative w-full md:w-2/3 h-[65vh] lg:w-1/3 lg:h-[50%] lg:mt-30 overflow-hidden shadow-md shadow-black/70 parallax-container" data-parallax-y="500">
                             <img class="lg:absolute lg:top-0 lg:left-0 w-full h-full lg:w-[100%] lg:h-[150%] object-cover parallax-img"  
                                 src="/pictures/home-1.jpg" 
                                 loading="lazy"
@@ -53,7 +53,7 @@
                         </div>
                     </div>
                     <!-----------------------------------------logo animation -->
-                    <section class="flex flex-col lg:flex-row items-center justify-center gap-10 lg:justify-around lg:gap-10 w-full h-screen lg:h-auto my-10 -mt-40 lg:mt-40">
+                    <section class="flex flex-col lg:flex-row items-center justify-center gap-10 lg:justify-around lg:gap-10 w-full h-auto lg:h-auto my-10 lg:mt-40">
                         <div class="w-auto h-auto flex justify-center items-center parallax-container" data-parallax-y="500" data-parallax-x="100">
                             <canvas id="rotatingLogo" width="600" height="600"></canvas>
                         </div>
@@ -69,7 +69,7 @@
                         </div>
                     </section>
                     <!-----------------------------------------We are -->
-                    <section class="pin-imgs-section">
+                    <section class="pin-imgs-section pt-16 lg:pt-0">
                         <h2 class="text-center text-h2 mb-15 mt-5">We are</h2>
                         <div class="lg:grid lg:grid-cols-3 lg:gap-20 gap-10 lg:px-40 px-10 flex flex-col justify-around items-center w-full h-[75vh]">                        
                             <div class="flex flex-col gap-6 lg:h-full justify-between items-center">
@@ -110,13 +110,13 @@
                     </section>
 
                     <!-----------------------------------------gallery-->
-                    <section class="relative flex w-full h-screen justify-end items-end my-10">
-                        <div class="relative mb-20">
+                    <section class="relative flex w-full h-auto pt-80 lg:pt-0 lg:h-screen justify-end items-end my-10">
+                        <div class="relative w-full lg:w-auto mb-20">
                         <!-- Anchored to the carousel: centered above it on mobile, ring around its top-left corner on desktop -->
-                        <div class="absolute bottom-full right-[calc(50vw-150px-1.25rem)] lg:bottom-auto lg:right-auto lg:-top-[150px] lg:-left-[150px] -z-10 w-[300px] h-[300px] flex justify-center items-center">
+                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 lg:translate-x-0 lg:bottom-auto lg:-top-[150px] lg:-left-[150px] -z-10 w-[300px] h-[300px] flex justify-center items-center">
                             <canvas id="rotatingTextGallery" width="300" height="300"></canvas>
                         </div>
-                        <div class="relative flex items-center overflow-hidden w-[1024px] h-80">
+                        <div class="relative flex items-center overflow-hidden w-full lg:w-[1024px] h-80">
 
                             <div class="absolute top-0 left-0 flex items-center space-x-4 pl-4 shrink-0 gallery-loop-1">
                                 
@@ -129,12 +129,12 @@
                         </div>
                     </section>
                 </main>
-                <footer class="flex justify-center items-center w-full h-[60dvh] md:space-x-20 space-x-5 bg-gradient-to-bl from-primary to-secondary">
-                    <div class="flex justify-center items-center w-30 h-30 md:w-70 md:h-70">
+                <footer class="flex flex-col md:flex-row justify-center items-center w-full min-h-[60dvh] gap-8 md:gap-20 px-6 py-12 bg-gradient-to-bl from-primary to-secondary">
+                    <div class="flex shrink-0 justify-center items-center w-30 h-30 md:w-70 md:h-70">
                         <img class="w-full h-full" src="/logos/logo.webp" alt="Debh Nails logo">    
                     </div>
-                    <hr class="w-0.5 h-50 md:h-70 bg-gray-600">
-                    <div class="flex md:w-60 md:h-60">
+                    <hr class="hidden md:block w-0.5 md:h-70 bg-gray-600">
+                    <div class="flex md:h-60">
                         <ul class="flex flex-col w-full h-full justify-center items-start md:gap-10 gap-5">
                             <li class="flex justify-center items-center gap-3 hover:scale-105 transition-all duration-200">
                                 <img class="md:w-7 md:h-7 w-5 h-5" src="/logos/instagram.svg" alt="Instagram logo">
@@ -150,7 +150,7 @@
                             </li>
                             <li class="flex justify-center items-center gap-3 hover:scale-105 transition-all duration-200">
                                 <img class="md:w-7 md:h-7 w-5 h-5" src="/logos/location.svg" alt="Location logo">
-                                <a href="https://www.google.com/maps/search/?api=1&query=3501+S+Hurstbourne+Pkwy,+Louisville,+KY+40299" target="_blank" rel="noopener" class="flex justify-center items-center text-paragraph">3501 S Hurstbourne Pkwy, Louisville, KY 40299</a>
+                                <a href="https://www.google.com/maps/search/?api=1&query=3501+S+Hurstbourne+Pkwy,+Louisville,+KY+40299" target="_blank" rel="noopener" class="block text-paragraph text-left">3501 S Hurstbourne Pkwy,<br>Louisville, KY 40299</a>
                             </li>
                         </ul>
                     </div> 

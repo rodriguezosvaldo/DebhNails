@@ -67,6 +67,12 @@
     color: #222220;
   }
 
+  @media (min-width: 768px) {
+    .text-paragraph {
+      font-size: 1.05rem;
+    }
+  }
+
   @media (min-width: 1024px) {
     .text-paragraph {
       font-size: 1.5rem;
