@@ -57,12 +57,16 @@
                         <div class="w-auto h-auto flex justify-center items-center parallax-container" data-parallax-y="500" data-parallax-x="100">
                             <canvas id="rotatingLogo" width="600" height="600"></canvas>
                         </div>
-                        <p class="text-center text-paragraph parallax-container" data-parallax-y="500" data-parallax-x="-100">
-                            Debh Nails is a Louisville-based nail studio <br>
-                            specializing in trendy nail art and innovative designs.<br>
-                            Here, every set of nails is all about fun, style,<br>
-                             and showing off your personality
-                        </p>
+                        <div class="flex flex-col gap-4 max-w-xl text-center text-paragraph parallax-container" data-parallax-y="500" data-parallax-x="-100">
+                            <p>
+                                At Debh Nails, every appointment is designed to feel personal, relaxing, and special.
+                                We're passionate about creating beautiful nails while caring for the health and natural beauty of your hands.
+                            </p>
+                            <p>
+                                From classic manicures and pedicures to gel extensions and custom nail art,
+                                we'll help you find a look that feels like you. We can't wait to welcome you!
+                            </p>
+                        </div>
                     </section>
                     <!-----------------------------------------We are -->
                     <section class="pin-imgs-section">
@@ -72,7 +76,7 @@
                                 <div class="flex flex-col justify-center items-center">
                                     <h3 class="text-h3 mb-4" id="pin-title">Design</h3>
                                     <p class="text-paragraph text-center">
-                                        7+ years of excellence, <br>
+                                        9+ years of excellence, <br>
                                         quality products, <br> 
                                         and the best vibe <br>
                                         You will love it!
@@ -107,10 +111,12 @@
 
                     <!-----------------------------------------gallery-->
                     <section class="relative flex w-full h-screen justify-end items-end my-10">
-                        <div class="absolute top-30 left-1/2 transform -translate-x-1/2 lg:top-72 lg:left-80 lg:transform-none lg:translate-x-0 -z-10 w-auto h-auto flex justify-center items-center">
+                        <div class="relative mb-20">
+                        <!-- Anchored to the carousel: centered above it on mobile, ring around its top-left corner on desktop -->
+                        <div class="absolute bottom-full right-[calc(50vw-150px-1.25rem)] lg:bottom-auto lg:right-auto lg:-top-[150px] lg:-left-[150px] -z-10 w-[300px] h-[300px] flex justify-center items-center">
                             <canvas id="rotatingTextGallery" width="300" height="300"></canvas>
                         </div>
-                        <div class="relative flex items-center overflow-hidden w-[1024px] h-80 mb-20">
+                        <div class="relative flex items-center overflow-hidden w-[1024px] h-80">
 
                             <div class="absolute top-0 left-0 flex items-center space-x-4 pl-4 shrink-0 gallery-loop-1">
                                 
@@ -118,7 +124,8 @@
                             <div class="absolute top-0 left-[3376px] flex items-center space-x-4 pr-4 shrink-0 gallery-loop-2">
 
                             </div>
-                            
+
+                        </div>
                         </div>
                     </section>
                 </main>
@@ -139,11 +146,11 @@
                             </li>
                             <li class="flex justify-center items-center gap-3 hover:scale-105 transition-all duration-200">
                                 <img class="md:w-7 md:h-7 w-5 h-5" src="/logos/phone.svg" alt="Phone logo">
-                                <a href="tel:+5029755722" class="flex justify-center items-center text-paragraph">502 975-5722</a>
+                                <a href="tel:+15024934114" class="flex justify-center items-center text-paragraph">502 493-4114</a>
                             </li>
                             <li class="flex justify-center items-center gap-3 hover:scale-105 transition-all duration-200">
                                 <img class="md:w-7 md:h-7 w-5 h-5" src="/logos/location.svg" alt="Location logo">
-                                <a href="https://maps.app.goo.gl/Q3qZaqh8aZ1GZWmk8" class="flex justify-center items-center text-paragraph">Louisville, KY</a>
+                                <a href="https://www.google.com/maps/search/?api=1&query=3501+S+Hurstbourne+Pkwy,+Louisville,+KY+40299" target="_blank" rel="noopener" class="flex justify-center items-center text-paragraph">3501 S Hurstbourne Pkwy, Louisville, KY 40299</a>
                             </li>
                         </ul>
                     </div> 

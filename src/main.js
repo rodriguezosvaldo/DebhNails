@@ -32,14 +32,14 @@ function Rotation() {
     const logo = {
         canvas: canvasLogo,
         ctx: contextLogo,
-        text: "NAIL STUDIO",
+        text: "NAIL SALON",
         radius: 235,
         fontSize: 80,
         weight: "200",
         centerX: canvasLogo.width / 2,
         centerY: canvasLogo.height / 2,
         rotationAngle: 0,
-        angleIncrement: Math.PI / ("NAIL STUDIO".length*1.3),
+        angleIncrement: Math.PI / ("NAIL SALON".length*1.3),
         hasImage: true,
         cssSize: 600,
         dpr: Math.max(1, window.devicePixelRatio || 1)
@@ -132,7 +132,7 @@ function Rotation() {
             textGallery.ctx.fillText(textGallery.text[i], 0, 0);
             textGallery.ctx.restore();
         }
-        textGallery.rotationAngle += 0.006;
+        textGallery.rotationAngle += 0.0045;
 
         requestAnimationFrame(drawRotatingText);
     }
