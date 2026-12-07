@@ -5,6 +5,53 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
 gsap.registerPlugin(ScrollTrigger,ScrollSmoother);
 
+// Phones/tablets use native scroll (no ScrollSmoother)
+const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+
+/*
+ * Holds a section in place while its animation scrubs, then lets the page continue.
+ * - Desktop: GSAP pin (works with ScrollSmoother).
+ * - Touch: native `position: sticky`. The browser handles it on the compositor, so there's
+ *   no jump when the section is released (a GSAP pin releases late on native mobile scroll).
+ * Returns the ScrollTrigger options to spread into the timeline's scrollTrigger.
+ */
+function holdSection(section, distance) {
+    if (!isTouchDevice) {
+        return {
+            trigger: section,
+            start: "top top",
+            end: () => `+=${distance()}`,
+            pin: true,
+            pinSpacing: true,
+            anticipatePin: 1,
+        };
+    }
+
+    // Wrap the section in a track as tall as the section + the scroll distance
+    const track = document.createElement('div');
+    track.style.width = '100%';
+    track.style.position = 'relative';
+    section.parentNode.insertBefore(track, section);
+    track.appendChild(section);
+
+    // Move the section's vertical margins to the track so the sticky range stays exact
+    const cs = getComputedStyle(section);
+    track.style.marginTop = cs.marginTop;
+    track.style.marginBottom = cs.marginBottom;
+    section.style.marginTop = '0';
+    section.style.marginBottom = '0';
+    section.style.position = 'sticky';
+    section.style.top = '0';
+
+    const setTrackHeight = () => {
+        track.style.height = `${section.offsetHeight + distance()}px`;
+    };
+    setTrackHeight();
+    ScrollTrigger.addEventListener('refreshInit', setTrackHeight);
+
+    return { trigger: track, start: "top top", end: "bottom bottom" };
+}
+
  
 window.addEventListener('DOMContentLoaded', () => {
   document.documentElement.style.visibility = 'visible';
@@ -18,6 +65,11 @@ window.addEventListener('DOMContentLoaded', () => {
     ServiceCard();
     ServicesScroll();
     Gallery();
+    AutoplayVideos();
+
+    // Text/images change element heights once loaded: recompute pin/scroll positions
+    document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    window.addEventListener('load', () => ScrollTrigger.refresh());
 });
 
 
@@ -42,7 +94,7 @@ function Rotation() {
         angleIncrement: Math.PI / ("NAIL SALON".length*1.3),
         hasImage: true,
         cssSize: 600,
-        dpr: Math.max(1, window.devicePixelRatio || 1)
+        dpr: Math.min(window.innerWidth >= 1024 ? 3 : 2, Math.max(1, window.devicePixelRatio || 1))
     };
     const img = new Image();
     img.src = "/logos/logo.webp";
@@ -70,7 +122,8 @@ function Rotation() {
         const viewportWidth = window.innerWidth || 800;
         const targetCssSize = viewportWidth >= 1024 ? 600 : Math.max(120, Math.min(400, Math.floor(viewportWidth * 0.8)));
         logo.cssSize = targetCssSize;
-        logo.dpr = Math.max(1, window.devicePixelRatio || 1);
+        // Cap DPR on mobile: a 3x canvas redrawn every frame is costly while scrolling
+        logo.dpr = Math.min(viewportWidth >= 1024 ? 3 : 2, Math.max(1, window.devicePixelRatio || 1));
 
         // Set backing store to cssSize * dpr for crispness
         logo.canvas.width = Math.floor(targetCssSize * logo.dpr);
@@ -90,8 +143,40 @@ function Rotation() {
         logo.imgSize = 500 * scale;
     }
 
-    function drawRotatingText() {
-        // Logo
+    // Only animate canvases that are on screen
+    const visible = { logo: true, gallery: false };
+    let rafId = null;
+
+    // Rotation is time-based: increments are "per 60fps frame", scaled by real elapsed time,
+    // so phones (60Hz / low-power 30Hz) and 120Hz desktops spin at the same speed
+    let lastTime = null;
+    let frameScale = 1;
+
+    function drawRotatingText(now) {
+        rafId = null;
+        frameScale = lastTime === null ? 1 : Math.min(now - lastTime, 100) / (1000 / 60);
+        lastTime = now;
+        if (visible.logo) drawLogo();
+        if (visible.gallery) drawGallery();
+        if (visible.logo || visible.gallery) rafId = requestAnimationFrame(drawRotatingText);
+    }
+
+    function startLoop() {
+        if (rafId === null) lastTime = null; // don't count time spent paused/offscreen
+        if (rafId === null && (visible.logo || visible.gallery)) rafId = requestAnimationFrame(drawRotatingText);
+    }
+
+    const canvasObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.target === canvasLogo) visible.logo = entry.isIntersecting;
+            if (entry.target === canvasTextGallery) visible.gallery = entry.isIntersecting;
+        });
+        startLoop();
+    }, { rootMargin: '100px' });
+    canvasObserver.observe(canvasLogo);
+    canvasObserver.observe(canvasTextGallery);
+
+    function drawLogo() {
         // Clear using CSS pixel coords (transform already applied)
         logo.ctx.clearRect(0, 0, logo.cssSize, logo.cssSize);
         if (logo.hasImage && img.complete) {
@@ -113,9 +198,10 @@ function Rotation() {
             logo.ctx.fillText(logo.text[i], 0, 0);
             logo.ctx.restore();
         }
-        logo.rotationAngle += 0.003;
+        logo.rotationAngle += 0.005 * frameScale;
+    }
 
-        // Text Gallery
+    function drawGallery() {
         textGallery.ctx.clearRect(0, 0, textGallery.canvas.width, textGallery.canvas.height);
         textGallery.ctx.font = `${textGallery.weight} ${textGallery.fontSize}px IBM Plex Sans`;
         textGallery.ctx.fillStyle = "#454545";
@@ -126,20 +212,20 @@ function Rotation() {
             const x = textGallery.centerX + textGallery.radius * Math.cos(angle);
             const y = textGallery.centerY + textGallery.radius * Math.sin(angle);
             textGallery.ctx.save();
-            textGallery.ctx.globalAlpha = 0.4; // Text opacity 
+            textGallery.ctx.globalAlpha = 0.4; // Text opacity
             textGallery.ctx.translate(x, y);
             textGallery.ctx.rotate(angle + Math.PI / 2);
             textGallery.ctx.fillText(textGallery.text[i], 0, 0);
             textGallery.ctx.restore();
         }
-        textGallery.rotationAngle += 0.0045;
-
-        requestAnimationFrame(drawRotatingText);
+        textGallery.rotationAngle += 0.0075 * frameScale;
     }
 
     function initLogoCanvas() {
         setLogoCanvasSize();
-        drawRotatingText();
+        drawLogo();
+        drawGallery();
+        startLoop();
     }
 
     img.onload = function() { initLogoCanvas(); };
@@ -154,6 +240,13 @@ function Rotation() {
 };
 
 function SmoothScroll() {
+    // Phones/tablets: plain native scroll, no ScrollSmoother at all
+    if (isTouchDevice) {
+        // Avoid ScrollTrigger recalculating when the mobile address bar shows/hides
+        ScrollTrigger.config({ ignoreMobileResize: true });
+        return;
+    }
+
     document.querySelectorAll('.smooth-wrapper').forEach(wrapper => {
     const content = wrapper.querySelector('.smooth-content');
     ScrollSmoother.create({
@@ -161,90 +254,55 @@ function SmoothScroll() {
       content: content,
       smooth: 1.5,
       effects: true,
-      normalizeScroll: true,
-      smoothTouch: 0.1
+      normalizeScroll: true
     });
   });
 };
 
 function PinningEffect() {
-    // Pinning section and images
+    // "We are" section: pin it and slide the images in one over another.
+    // One timeline drives both the images and the title, so they stay in sync
+    // and it works the same on any screen size (no hardcoded pixel offsets).
     const pinSection = document.querySelector(".pin-imgs-section");
     const pinImgsContainer = document.querySelector(".pin-imgs-container");
     const pinImgs = gsap.utils.toArray(".pin-img");
-
-    // h3 title animation
     const pinTitle = document.getElementById("pin-title");
     const pinTitles = ["Design", "Style", "Personality"];
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const imgIndex = pinImgs.indexOf(entry.target);
-                if (pinTitle && pinTitles[imgIndex]) {
-                    pinTitle.textContent = pinTitles[imgIndex];
-                    pinTitle.classList.remove("animate-blurred-fade-in", "animate-duration-1000");
-                    void pinTitle.offsetWidth;
-                    pinTitle.classList.add("animate-blurred-fade-in", "animate-duration-1000");
-                }
-            }
-            if (!entry.isIntersecting) {
-                const imgIndex = pinImgs.indexOf(entry.target);
-                if (pinTitle && pinTitles[imgIndex]) {
-                    if (imgIndex === 0) return;
-                    pinTitle.textContent = pinTitles[imgIndex - 1];
-                    pinTitle.classList.remove("animate-blurred-fade-in", "animate-duration-1000");
-                    void pinTitle.offsetWidth;
-                    pinTitle.classList.add("animate-blurred-fade-in", "animate-duration-1000");
-                }
-            }
-        });
-    }, { threshold: 0.1 });
+    if (!pinSection || !pinImgsContainer || pinImgs.length < 2) return;
 
-    pinImgs.forEach(img => observer.observe(img));
-    
+    // Every image except the first starts just below the container
+    gsap.set(pinImgs.slice(1), { yPercent: 100 });
 
+    let activeIndex = 0;
+    function setTitle(index) {
+        if (!pinTitle || index === activeIndex || !pinTitles[index]) return;
+        activeIndex = index;
+        pinTitle.textContent = pinTitles[index];
+        pinTitle.classList.remove("animate-blurred-fade-in", "animate-duration-1000");
+        void pinTitle.offsetWidth;
+        pinTitle.classList.add("animate-blurred-fade-in", "animate-duration-1000");
+    }
 
-    if (pinSection && pinImgsContainer && pinImgs.length) {
-        // Calculate the total height needed for the scroll
-        const containerHeight = pinImgsContainer.getBoundingClientRect().height;
-        const totalHeight = containerHeight * (pinImgs.length); 
+    const steps = pinImgs.length - 1;
+    const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+            // One viewport of scroll per image, plus a short hold on the last one
+            ...holdSection(pinSection, () => window.innerHeight * (steps + 0.5)),
+            scrub: 1,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+                // Switch the title once an image is halfway in
+                const progressInSteps = self.progress * (steps + 0.5);
+                setTitle(Math.min(steps, Math.floor(progressInSteps + 0.5)));
+            },
+        },
+    });
 
-        // Make sure the parent container has overflow hidden
-        pinImgsContainer.style.overflow = "hidden";
-        
-        // Fix the section during the scroll
-        ScrollTrigger.create({
-            trigger: pinSection,
-            start: "top top",
-            end: `bottom+=${totalHeight} bottom`, // Adjust to make it last until the last image is completely visible
-            pin: true,
-            pinSpacing: true,
-        });
-
-        // Animate each image to stack
-        pinImgs.forEach((img, index) => {
-            if (index === 0) return;
-            gsap.fromTo(img, 
-                {
-                    y: containerHeight * index,
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    width: "100%",
-                    height: "100%"
-                },
-                {
-                    y: 0,
-                    scrollTrigger: {
-                        trigger: pinImgsContainer,
-                        start: `top+=${containerHeight * index} bottom-=400px`,
-                        end: `top+=${containerHeight * (index + 1)} bottom-=400px`,
-                        scrub: 1,
-                    }
-                }
-            );
-        });
-    };
+    pinImgs.slice(1).forEach((img) => {
+        tl.to(img, { yPercent: 0, duration: 1 });
+    });
+    tl.to({}, { duration: 0.5 }); // hold on the last image
 };
 
 function ParallaxEffect() {
@@ -516,46 +574,32 @@ function ServiceCard() {
 };
 
 function ServicesScroll() {
+    // Pin the services grid; side columns travel up while the middle one travels down.
+    // One timeline drives all three so they start and finish together.
     const servicesSection = document.querySelector(".services-section");
     if (!servicesSection) return;
-    const sideDivs = gsap.utils.toArray(".column-1, .column-3");
-    const middleDiv = document.querySelector(".column-2");
-    const sideDivsHeight = sideDivs[0].getBoundingClientRect().height;
-    const scrollHeight = sideDivsHeight - window.innerHeight;
+    const sideCols = gsap.utils.toArray(".column-1, .column-3");
+    const middleCol = document.querySelector(".column-2");
+    if (!sideCols.length || !middleCol) return;
 
-    // Pinning services section
-    ScrollTrigger.create({
-        trigger: servicesSection,
-        start: "top top",
-        endTrigger: sideDivs[0],
-        end: `bottom+=${scrollHeight} bottom`, 
-        pin: true,
-        pinSpacing: true,
-    });
+    // How far a column sticks out of the pinned section (measured live, so it survives resizes/font loads)
+    const overflowOf = (col) => Math.max(0, col.offsetHeight - servicesSection.clientHeight);
+    const maxOverflow = () => Math.max(overflowOf(middleCol), ...sideCols.map(overflowOf));
 
-    // Animate side divs on scroll
-    gsap.utils.toArray('.column-1, .column-3').forEach((sideDiv) => {
-        gsap.to(sideDiv, {
-            scrollTrigger: {
-                trigger: servicesSection,
-                start: "top top",
-                endTrigger: sideDiv,
-                end: `bottom+=${scrollHeight} bottom`,
-                scrub: 1.5,
-            },
-            y: -scrollHeight,
-        });
-    });
-
-    gsap.to(middleDiv, {
+    const tl = gsap.timeline({
+        defaults: { ease: "none" },
         scrollTrigger: {
-            trigger: servicesSection,
-            start: "top top",
-            endTrigger: middleDiv,
-            end: `bottom+=${scrollHeight} bottom`,
-            scrub: 1.5,
+            // Scroll ~2px per px of movement, but never less than 3/4 of a screen so it doesn't feel abrupt
+            ...holdSection(servicesSection, () => Math.max(maxOverflow() * 2, window.innerHeight * 0.75)),
+            scrub: 0.6,
+            invalidateOnRefresh: true,
         },
-        y: scrollHeight,
+    });
+
+    // Middle column is bottom-aligned (self-end), so it moves down to reveal its top
+    tl.fromTo(middleCol, { y: 0 }, { y: () => overflowOf(middleCol) }, 0);
+    sideCols.forEach((col) => {
+        tl.fromTo(col, { y: 0 }, { y: () => -overflowOf(col) }, 0);
     });
 };
 
@@ -612,26 +656,92 @@ function Gallery() {
             alt: "Gallery Image 10",
         },
     ];
-    const galleryLoopContainer = document.querySelector(".gallery-loop-1");
-    const galleryLoopContainer2 = document.querySelector(".gallery-loop-2");
-    
-    // Check if gallery containers exist before trying to append images
-    // In the services.html file, we get an error because the gallery containers don't exist
-    if (!galleryLoopContainer || !galleryLoopContainer2) {
-        return; 
-    }
-    
-    galleryImages.forEach(image => {
+    const galleryTrack = document.querySelector(".gallery-track");
+    // Only index.html has the gallery
+    if (!galleryTrack) return;
+
+    // One track holding the images twice. The CSS animation moves it exactly -50%,
+    // where the second copy sits where the first one started, so the loop is seamless.
+    // Each image uses margin-right (not gap) so both halves are exactly the same width.
+    const fragment = document.createDocumentFragment();
+    [...galleryImages, ...galleryImages].forEach((image, i) => {
         const img = document.createElement('img');
-        img.className = 'w-80 h-80 object-cover shrink-0';
-        img.src = image.src;    
-        img.alt = image.alt;
-        galleryLoopContainer.appendChild(img);
-        
-        const img2 = document.createElement('img');
-        img2.className = 'w-80 h-80 object-cover shrink-0';
-        img2.src = image.src;    
-        img2.alt = image.alt;
-        galleryLoopContainer2.appendChild(img2);
+        img.className = 'w-48 h-48 lg:w-80 lg:h-80 mr-4 object-cover shrink-0';
+        img.src = image.src;
+        img.alt = i < galleryImages.length ? image.alt : ''; // duplicates are decorative
+        img.decoding = 'async';
+        fragment.appendChild(img);
     });
+    galleryTrack.appendChild(fragment);
+
+    // Pause the animation while the carousel is off screen
+    new IntersectionObserver(([entry]) => {
+        galleryTrack.style.animationPlayState = entry.isIntersecting ? 'running' : 'paused';
+    }).observe(galleryTrack.parentElement);
 };
+
+function AutoplayVideos() {
+    // Mobile browsers only autoplay muted + playsinline videos, and some still block it
+    // (iOS Low Power Mode, data saver...). Strategy:
+    //  1. Play from JS when a video is on screen, pause it when it leaves (saves battery).
+    //  2. If the browser refuses, show a play button on the video.
+    //  3. The first tap anywhere on the page unlocks playback for all on-screen videos.
+    const videos = [...document.querySelectorAll('video[autoplay]')];
+    if (!videos.length) return;
+
+    const onScreen = new Set();
+    let blocked = false;
+
+    const showButton = (video, show) => {
+        const btn = video.parentElement.querySelector('.video-play-btn');
+        if (btn) btn.hidden = !show;
+    };
+
+    const tryPlay = (video) => {
+        video.muted = true; // must be set as a property too for autoplay policies
+        const p = video.play();
+        if (!p) return;
+        p.then(() => showButton(video, false))
+         .catch(() => {
+             blocked = true;
+             showButton(video, true);
+         });
+    };
+
+    videos.forEach((video) => {
+        // Play button shown only if autoplay is blocked
+        video.parentElement.classList.add('relative');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'video-play-btn absolute inset-0 m-auto w-16 h-16 rounded-full bg-black/40 text-white text-2xl flex items-center justify-center';
+        btn.setAttribute('aria-label', 'Play video');
+        btn.textContent = '\u25B6';
+        btn.hidden = true;
+        btn.addEventListener('click', () => tryPlay(video));
+        video.parentElement.appendChild(btn);
+
+        // Keep the play button in sync if playback starts/stops for any reason
+        video.addEventListener('playing', () => showButton(video, false));
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(({ target: video, isIntersecting }) => {
+            if (isIntersecting) {
+                onScreen.add(video);
+                tryPlay(video);
+            } else {
+                onScreen.delete(video);
+                video.pause();
+            }
+        });
+    }, { threshold: 0.25 });
+    videos.forEach((video) => observer.observe(video));
+
+    // A real tap counts as a user gesture: retry every on-screen video once it happens
+    const unlock = () => {
+        if (!blocked) return;
+        onScreen.forEach(tryPlay);
+    };
+    document.addEventListener('touchend', unlock, { passive: true });
+    document.addEventListener('click', unlock);
+}

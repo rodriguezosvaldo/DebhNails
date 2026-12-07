@@ -109,21 +109,27 @@
   }
 
 /*-------------gallery loop animation-------------*/
+  /* Single track with the images duplicated: moving it -50% lands the copy exactly
+     where the original started, so the loop restarts invisibly.
+     Durations keep ~112px/s: mobile 10 x (192+16)px, desktop 10 x (320+16)px. */
   @keyframes gallery-loop {
-    0% {
-      transform: translateX(0);
+    from {
+      transform: translate3d(0, 0, 0);
     }
-    100% {
-      transform: translateX(-100%);
+    to {
+      transform: translate3d(-50%, 0, 0);
     }
   }
 
-  .gallery-loop-1 {
-    animation: gallery-loop 30s linear infinite;
+  .gallery-track {
+    animation: gallery-loop 18.5s linear infinite;
+    will-change: transform;
   }
 
-  .gallery-loop-2 {
-    animation: gallery-loop 30s linear infinite;
+  @media (min-width: 1024px) {
+    .gallery-track {
+      animation-duration: 30s;
+    }
   }
 
 /*-------------Expanded service card-------------*/

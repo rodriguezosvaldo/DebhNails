@@ -14,7 +14,7 @@
     </head>
     <body class="flex flex-col text-text bg-primary justify-center items-center">
         <nav class="inline-flex fixed top-5 lg:right-5 z-10 justify-center items-center">
-            <ul class="inline-flex justify-around items-center p-2 rounded-4xl bg-transparent backdrop-blur-2xl">
+            <ul class="inline-flex justify-around items-center p-2 rounded-4xl bg-white/40 backdrop-blur-sm lg:bg-transparent lg:backdrop-blur-2xl">
                 <li><a href="index.html" class="px-3 hover:text-hover">Home</a></li>
                 <li><a href="services.html" class="px-3 hover:text-hover">Services</a></li>
             </ul>
@@ -90,7 +90,7 @@
                         data-parallax-y="50"
                         data-start-point="top bottom">Our Services
                     </h2>
-                     <section class="flex justify-between gap-5 lg:gap-0 items-start w-full h-screen mb-20 lg:mb-40 lg:px-40 py-1.5 services-section overflow-hidden">
+                     <section class="relative flex justify-between gap-5 lg:gap-0 items-start w-full h-svh lg:h-screen mb-20 lg:mb-40 lg:px-40 py-1.5 services-section overflow-hidden">
                         <!-- servicios column 1 -->
                         <div class="column-1 flex flex-col justify-center items-center lg:w-72 w-full space-y-5">
                             
@@ -109,8 +109,8 @@
                         <div class="flex flex-col justify-center items-center w-full h-[75vh] lg:h-screen">
                             <div class="w-full bg-black h-full lg:h-5/6">
                                 <video class="w-full h-full object-cover" 
-                                src="/videos/V1.mp4" 
-                                autoplay muted loop>
+                                src="/videos/V1.mp4#t=0.001" 
+                                autoplay muted loop playsinline preload="metadata">
                                 </video>
                             </div>
                             
@@ -118,8 +118,8 @@
                         <div class="flex flex-col justify-center items-center w-full h-[75vh] lg:h-screen">
                             <div class="w-full bg-black h-full lg:h-5/6">
                                 <video class="w-full h-full object-cover" 
-                                src="/videos/V2.mp4" 
-                                autoplay muted loop>
+                                src="/videos/V2.mp4#t=0.001" 
+                                autoplay muted loop playsinline preload="metadata">
                                 </video>
                             </div>
                             
@@ -127,8 +127,8 @@
                         <div class="flex flex-col justify-center items-center w-full h-[75vh] lg:h-screen">
                             <div class="w-full bg-black h-full lg:h-5/6">
                                 <video class="w-full h-full object-cover" 
-                                src="/videos/V3.mp4" 
-                                autoplay muted loop>
+                                src="/videos/V3.mp4#t=0.001" 
+                                autoplay muted loop playsinline preload="metadata">
                                 </video>
                             </div>
                             
@@ -145,27 +145,27 @@
                         </p>
                      </section>
                 </main>
-                <footer class="flex flex-col md:flex-row justify-center items-center w-full min-h-[60dvh] gap-8 md:gap-20 px-6 py-12 bg-gradient-to-bl from-primary to-secondary">
-                    <div class="flex shrink-0 justify-center items-center w-30 h-30 md:w-70 md:h-70">
+                <footer class="flex flex-row justify-center items-center w-full min-h-[40dvh] md:min-h-[60dvh] gap-5 md:gap-20 px-5 md:px-6 py-12 bg-gradient-to-bl from-primary to-secondary">
+                    <div class="flex shrink-0 justify-center items-center w-28 h-28 md:w-70 md:h-70">
                         <img class="w-full h-full" src="/logos/logo.webp" alt="Debh Nails logo">    
                     </div>
-                    <hr class="hidden md:block w-0.5 md:h-70 bg-gray-600">
+                    <hr class="shrink-0 w-px h-36 border-0 bg-gray-600 md:w-0.5 md:h-70">
                     <div class="flex md:h-60">
-                        <ul class="flex flex-col w-full h-full justify-center items-start md:gap-10 gap-5">
-                            <li class="flex justify-center items-center gap-3 hover:scale-105 transition-all duration-200">
-                                <img class="md:w-7 md:h-7 w-5 h-5" src="/logos/instagram.svg" alt="Instagram logo">
+                        <ul class="flex flex-col w-full h-full justify-center items-start md:gap-10 gap-3">
+                            <li class="flex justify-center items-center gap-2 md:gap-3 hover:scale-105 transition-all duration-200">
+                                <img class="md:w-7 md:h-7 w-4 h-4 shrink-0" src="/logos/instagram.svg" alt="Instagram logo">
                                 <a href="https://www.instagram.com/debh.nailss/" class="flex justify-center items-center text-paragraph">Instagram</a>
                             </li>
-                            <li class="flex justify-center items-center gap-3 hover:scale-105 transition-all duration-200">
-                                <img class="md:w-7 md:h-7 w-5 h-5" src="/logos/tiktok.svg" alt="TikTok logo">
+                            <li class="flex justify-center items-center gap-2 md:gap-3 hover:scale-105 transition-all duration-200">
+                                <img class="md:w-7 md:h-7 w-4 h-4 shrink-0" src="/logos/tiktok.svg" alt="TikTok logo">
                                 <a href="https://www.tiktok.com/@debhnailss" class="flex justify-center items-center text-paragraph">TikTok</a>
                             </li>
-                            <li class="flex justify-center items-center gap-3 hover:scale-105 transition-all duration-200">
-                                <img class="md:w-7 md:h-7 w-5 h-5" src="/logos/phone.svg" alt="Phone logo">
+                            <li class="flex justify-center items-center gap-2 md:gap-3 hover:scale-105 transition-all duration-200">
+                                <img class="md:w-7 md:h-7 w-4 h-4 shrink-0" src="/logos/phone.svg" alt="Phone logo">
                                 <a href="tel:+15024934114" class="flex justify-center items-center text-paragraph">502 493-4114</a>
                             </li>
-                            <li class="flex justify-center items-center gap-3 hover:scale-105 transition-all duration-200">
-                                <img class="md:w-7 md:h-7 w-5 h-5" src="/logos/location.svg" alt="Location logo">
+                            <li class="flex justify-center items-center gap-2 md:gap-3 hover:scale-105 transition-all duration-200">
+                                <img class="md:w-7 md:h-7 w-4 h-4 shrink-0" src="/logos/location.svg" alt="Location logo">
                                 <a href="https://www.google.com/maps/search/?api=1&query=3501+S+Hurstbourne+Pkwy,+Louisville,+KY+40299" target="_blank" rel="noopener" class="block text-paragraph text-left">3501 S Hurstbourne Pkwy,<br>Louisville, KY 40299</a>
                             </li>
                         </ul>
